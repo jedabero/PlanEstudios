@@ -270,3 +270,32 @@ th {
   background: #edf4eb;
   font-size: 14px;
 }
+.feedback {
+  flex-basis: 100%;
+  font-size: 14px;
+  color: #30664d;
+}
+.blocked {
+  color: #9e3324;
+}
+.condition {
+  color: #85520f;
+}
+.requirements {
+  width: min(560px, 95%);
+}
+.requirements fieldset {
+  border: 1px solid #dce2d7;
+  border-radius: 12px;
+  margin: 14px 0;
+  min-width: 0;
+}
+.requirements legend {
+  font-weight: 600;
+}
+.requirements .actions {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding: 10px 0;
+}

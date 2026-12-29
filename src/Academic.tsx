@@ -1,3 +1,5 @@
+import { evaluate } from "./dependencies";
+import { Feedback } from "./Requirements";
 import { useState } from "react";
 import { schema, type Plan } from "./domain";
 import { save } from "./repository";
@@ -47,6 +49,21 @@ export function AcademicDialog({
   );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const activating =
+    row && status === "active" && row.attempt.status !== "active";
+  const preview = activating
+    ? evaluate({
+        ...plan,
+        attempts: plan.attempts.map((a) =>
+          a.id === row.attempt.id
+            ? { ...a, status: "active", grade: undefined }
+            : a,
+        ),
+      }).get(row.attempt.id)
+    : undefined;
+  const companions = plan.attempts.filter((a) =>
+    preview?.companions.includes(a.id),
+  );
   const { min, max, passing } = plan.settings;
   return (
     <dialog
@@ -62,6 +79,15 @@ export function AcademicDialog({
           const next = structuredClone(plan);
           if (row) {
             const a = next.attempts.find((a) => a.id === row.attempt.id)!;
+            if (preview) {
+              if (preview.blockers.length || preview.conditions.length)
+                return setError(
+                  "Resuelve los requisitos obligatorios antes de pasar a en curso.",
+                );
+              for (const peer of next.attempts)
+                if (preview.companions.includes(peer.id))
+                  peer.status = "active";
+            }
             a.status = status;
             delete a.grade;
             if (status === "finished" && data.get("grade") !== "")
@@ -116,6 +142,18 @@ export function AcademicDialog({
                 ))}
               </select>
             </label>
+            <Feedback check={preview} />
+            {!!companions.length && (
+              <label>
+                <input type="checkbox" required /> Pasar también a «En curso»{" "}
+                {companions
+                  .map(
+                    (a) => plan.courses.find((c) => c.id === a.courseId)?.name,
+                  )
+                  .join(", ")}
+                .
+              </label>
+            )}
             {status === "finished" ? (
               <label>
                 Nota definitiva

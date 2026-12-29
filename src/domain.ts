@@ -1,3 +1,4 @@
+import { validGraph } from "./dependencies";
 import { z } from "zod";
 export const name = z.string().trim().min(1).max(100);
 const id = z.uuid();
@@ -29,7 +30,13 @@ export const schema = z
       z.strictObject({
         from: id,
         to: id,
-        kind: z.enum(["required", "recommended", "concurrent"]),
+        kind: z.enum([
+          "required",
+          "recommended",
+          "concurrent",
+          "suggestedConcurrent",
+        ]),
+        origin: z.enum(["personal", "institutional"]).optional(),
       }),
     ),
     settings: z
@@ -51,6 +58,8 @@ export const schema = z
       unique(p.terms.map((t) => t.name.toLowerCase())) &&
       unique(p.attempts.map((a) => a.termId + a.courseId)) &&
       p.attempts.every((a) => terms.has(a.termId) && courses.has(a.courseId)) &&
+      unique(p.dependencies.map((d) => d.from + d.to)) &&
+      validGraph(p.dependencies) &&
       p.dependencies.every(
         (d) => d.from !== d.to && courses.has(d.from) && courses.has(d.to),
       )

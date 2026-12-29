@@ -23,6 +23,8 @@ import {
 import { readLibrary, save } from "./repository";
 import { backup, createPlan, type Plan } from "./domain";
 import type { Mode } from "./Editor";
+import { evaluate } from "./dependencies";
+import { Feedback, Requirements } from "./Requirements";
 import { Summary, AcademicDialog } from "./Academic";
 import { records, type RecordRow } from "./grades";
 const History = lazy(() => import("./History"));
@@ -63,6 +65,11 @@ function Workspace() {
   const [selected, select] = useState("");
   const [editor, open] = useState<{ mode: Mode; term?: string }>();
   const [error, report] = useState("");
+  const [rules, setRules] = useState<{
+    plan: Plan;
+    revision: number;
+    to: string;
+  }>();
   const [academic, edit] = useState<{
     plan: Plan;
     revision: number;
@@ -74,6 +81,7 @@ function Workspace() {
   const { items, student } = data;
   const item = items.find((i) => i.id === selected);
   const p = item?.plan;
+  const checks = p ? evaluate(p) : undefined;
   const rows = p ? records(p) : [];
   async function restore(file: File) {
     report("");
@@ -197,6 +205,7 @@ function Workspace() {
             )}
           </>
         )}
+        {rules && <Requirements {...rules} close={() => setRules(undefined)} />}
         {academic && (
           <AcademicDialog {...academic} close={() => edit(undefined)} />
         )}
@@ -327,6 +336,19 @@ function Workspace() {
                       {r.course.code} {r.course.name}
                     </span>
                     <div className="actions">
+                      <button
+                        aria-label={"Requisitos de " + r.course.name}
+                        onClick={() =>
+                          item && setRules({ ...item, to: r.course.id })
+                        }
+                      >
+                        Requisitos (
+                        {
+                          p.dependencies.filter((d) => d.to === r.course.id)
+                            .length
+                        }
+                        )
+                      </button>
                       <span>{r.course.credits} créditos</span>
                       <button
                         className="grade"
@@ -337,6 +359,7 @@ function Workspace() {
                         <Pencil />
                       </button>
                     </div>
+                    <Feedback check={checks?.get(r.attempt.id)} />
                   </div>
                 ))}
               </article>

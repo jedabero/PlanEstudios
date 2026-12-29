@@ -70,3 +70,36 @@ test("guarda notas, recalcula la aprobación y filtra el historial", async ({
   await expect(page.locator("tbody tr")).toHaveCount(1);
   await expect(page.locator("tbody")).toContainText("Programación I");
 });
+test("reordena periodos y distingue obligación de recomendación", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Nuevo plan");
+  await page.getByLabel("Nombre", { exact: true }).fill("Dependencias");
+  await page.getByLabel("Pensum de partida").selectOption("example");
+  await click("Guardar");
+  await expect(page.getByText(/Proyección condicionada/)).toBeVisible();
+  await click("Subir Semestre 2");
+  await expect(page.getByText(/Bloqueada · Falta/)).toBeVisible();
+  const start = async () => {
+    await click("Editar intento de Programación II");
+    await page.getByRole("combobox", { name: "Estado" }).selectOption("active");
+    await click("Guardar");
+  };
+  await start();
+  await expect(page.getByRole("alert")).toContainText("obligatorios");
+  await click("Cancelar");
+  await click("Requisitos de Programación II");
+  await page
+    .getByRole("combobox", { name: "Relación con Programación I", exact: true })
+    .selectOption("recommended");
+  await click("Guardar requisitos");
+  await expect(page.getByText(/Recomendación ·/)).toBeVisible();
+  await start();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Editar intento de Programación II" }),
+  ).toContainText("En curso");
+});
