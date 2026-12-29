@@ -55,3 +55,9 @@ El resumen conserva el avance y la escala de calificación al cambiar de vista.
 ## Arquitectura
 
 React y TanStack Router presentan las vistas. Las reglas de notas, movimientos y dependencias se evalúan en TypeScript. Dexie guarda cada plan en una transacción con control de revisión para evitar sobrescrituras entre pestañas. Zod valida las copias importadas. Vite genera el sitio estático y Workbox precarga incluso las vistas diferidas.
+
+## Versiones
+
+[Descargar la última versión estable](https://github.com/jedabero/PlanEstudios/releases/latest) · [Historial de cambios](CHANGELOG.md)
+
+Matr sigue [SemVer](https://semver.org/lang/es/). El contrato de compatibilidad incluye la apertura de planes guardados y la importación de respaldos. Una versión mayor introduce cambios incompatibles, una menor añade funcionalidades compatibles y un parche corrige errores compatibles. Los formatos de datos llevan su propia versión.

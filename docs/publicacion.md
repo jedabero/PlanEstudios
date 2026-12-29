@@ -19,3 +19,12 @@ Los pull requests ejecutan las comprobaciones. Cada push a main pasa por formato
 El rollback sustituye la aplicación estática. No revierte IndexedDB, recupera planes borrados ni modifica las copias JSON. La primera publicación mantiene el esquema Dexie v1 y el formato JSON v1. Antes de cambiar el esquema, prueba la lectura desde ambas versiones y pide exportar un respaldo. Si la versión anterior es incompatible, publica una corrección hacia adelante. No indiques borrar el almacenamiento como método de actualización.
 
 Los datos pertenecen al origen HTTPS, compartido con otros proyectos del mismo dominio. La ruta limita el alcance del service worker, pero no aísla el almacenamiento de otros scripts del mismo origen. Usa un dominio separado si ese aislamiento se vuelve necesario.
+
+## Publicar una versión estable
+
+1. Elige la versión según SemVer. Ejecuta `npm version X.Y.Z --no-git-tag-version` y actualiza CHANGELOG.md. Guarda los cambios en main y espera a que CI publique el commit.
+2. Comprueba que version.txt coincide con el commit. Crea una etiqueta anotada vX.Y.Z en ese commit y súbela. Nunca reasignes una etiqueta publicada.
+3. Descarga matr-site de esa ejecución. Comprime el contenido con index.html en la raíz del ZIP y genera SHA256SUMS con `sha256sum matr-vX.Y.Z-pages.zip > SHA256SUMS`.
+4. Crea el release de GitHub con la etiqueta existente, las notas y ambos archivos. Descarga los adjuntos y comprueba `sha256sum -c SHA256SUMS`.
+
+El ZIP del release conserva la compilación para la ruta /PlanEstudios/ después de caducar los artefactos de Actions. El rollback automático por run_id sigue requiriendo un artefacto vigente. Para recuperar un release archivado, verifica el ZIP y compara version.txt con el commit de la etiqueta antes de volver a publicar su contenido mediante Pages.
