@@ -1,0 +1,26 @@
+body {
+  background: #f6f8f5;
+  color: #18332d;
+  font:
+    1.125rem/1.6 system-ui,
+    sans-serif;
+}
+main {
+  max-width: 60rem;
+  margin: 12vh auto;
+  padding: 1.5rem;
+}
+small {
+  color: #246952;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+h1 {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  margin: 0.35em 0;
+}
+p {
+  max-width: 44ch;
+}
