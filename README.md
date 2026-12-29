@@ -1,5 +1,15 @@
 # Matr · Plan de estudios
 
+[Probar Matr](https://jedabero.me/PlanEstudios/) · [Publicación y rollback](docs/publicacion.md)
+
+Matr nació en 2015 como una aplicación Java de escritorio durante el pregrado de Ingeniería de Sistemas en la Universidad de la Costa. La versión web retoma el problema de organizar semestres con prerrequisitos y añade recomendaciones personales para programas que no publican dependencias.
+
+![Tablero del plan ficticio de Ingeniería de Software](docs/images/tablero.png)
+
+## Uso local y sin conexión
+
+Abre la aplicación con conexión la primera vez y espera el aviso de disponibilidad sin red. Puedes instalarla desde un navegador compatible. Cuando aparezca una actualización, termina de guardar tus cambios antes de aceptarla. No hay sincronización entre navegadores.
+
 Aplicación web para organizar asignaturas por periodo. Crea planes desde cero, desde el ejemplo o copiando un plan existente. Agrega y ordena periodos, registra asignaturas y reutilízalas en otros periodos. Los datos se guardan en IndexedDB por navegador. Exporta cada plan a JSON antes de borrar datos o cambiar de dispositivo. Importar crea una copia independiente y conserva el original. El nombre del perfil local se excluye del respaldo. El [plan de implementación](docs/plan-de-implementacion.md) describe las funciones previstas. La rama master conserva la aplicación Java original.
 
 ## Desarrollo
@@ -39,3 +49,9 @@ Define el total de créditos del pensum para mostrar el porcentaje aprobado. La 
 - **Historial** permite filtrar intentos. En pantallas pequeñas la nota aparece junto a la asignatura.
 
 El resumen conserva el avance y la escala de calificación al cambiar de vista.
+
+![Relaciones del pensum de ejemplo](docs/images/pensum.png)
+
+## Arquitectura
+
+React y TanStack Router presentan las vistas. Las reglas de notas, movimientos y dependencias se evalúan en TypeScript. Dexie guarda cada plan en una transacción con control de revisión para evitar sobrescrituras entre pestañas. Zod valida las copias importadas. Vite genera el sitio estático y Workbox precarga incluso las vistas diferidas.

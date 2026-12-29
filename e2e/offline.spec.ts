@@ -43,3 +43,23 @@ test("accesibilidad de la biblioteca y del tablero de ejemplo", async ({
   await expect(page.getByRole("progressbar")).toBeVisible();
   await check();
 });
+test("abre una base v1 anterior al modo instalable y conserva el perfil", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const request = indexedDB.open("plan-estudios", 10);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      db.createObjectStore("plans", { keyPath: "id" });
+      db.createObjectStore("profile", { keyPath: "id" }).put({
+        id: "local",
+        name: "Estudiante de prueba",
+      });
+    };
+    request.onsuccess = () => request.result.close();
+  });
+  await page.goto("./");
+  await expect(
+    page.getByRole("button", { name: "Estudiante de prueba" }),
+  ).toBeVisible();
+});

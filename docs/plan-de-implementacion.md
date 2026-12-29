@@ -55,7 +55,7 @@ La primera versión permitirá construir un plan desde cero o desde un pensum, r
 ## 5. Entrega de portafolio
 
 - Preparar caché de la aplicación para uso offline después de la primera carga. Probar actualización de la aplicación y migraciones de IndexedDB sin pérdida de datos.
-- Automatizar en Playwright el recorrido desde plan vacío hasta restauración del respaldo. Ejecutar CI y verificar rutas directas de la SPA en Vercel.
+- Automatizar en Playwright el recorrido desde plan vacío hasta restauración del respaldo. Ejecutar CI y verificar rutas directas de la SPA en GitHub Pages.
 - Documentar en el README el origen del proyecto, decisiones de dominio, límites de almacenamiento, instrucciones locales y demo con capturas. Publicar tras revisar privacidad.
 
 **Salida:** una persona puede probar el ejemplo sin registro, trabajar sin red, exportar y restaurar su plan. La demo no contiene datos reales.
