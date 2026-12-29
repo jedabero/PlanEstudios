@@ -16,15 +16,13 @@ import {
   HardDrive,
   Pencil,
   ArrowLeft,
-  ArrowUp,
-  ArrowDown,
   ArrowUpRight,
 } from "lucide-react";
-import { readLibrary, save } from "./repository";
-import { backup, createPlan, type Plan } from "./domain";
+import { discardDemo, readLibrary, save } from "./repository";
+import { example, backup, createPlan, type Plan } from "./domain";
 import type { Mode } from "./Editor";
-import { evaluate } from "./dependencies";
-import { Feedback, Requirements } from "./Requirements";
+const Board = lazy(() => import("./Board"));
+import { Requirements } from "./Requirements";
 import { Summary, AcademicDialog } from "./Academic";
 import { records, type RecordRow } from "./grades";
 const History = lazy(() => import("./History"));
@@ -81,7 +79,7 @@ function Workspace() {
   const { items, student } = data;
   const item = items.find((i) => i.id === selected);
   const p = item?.plan;
-  const checks = p ? evaluate(p) : undefined;
+
   const rows = p ? records(p) : [];
   async function restore(file: File) {
     report("");
@@ -159,6 +157,26 @@ function Workspace() {
               </>
             ) : (
               <>
+                <button
+                  onClick={async () => {
+                    const demo = example();
+                    demo.name = "Ejemplo · Ingeniería de Software";
+                    demo.totalCredits = 12;
+                    Object.assign(demo.attempts[1], {
+                      status: "finished",
+                      grade: 4.5,
+                    });
+                    try {
+                      await save(demo, 0, true);
+                      select(demo.id);
+                      report("");
+                    } catch {
+                      report("No se pudo guardar el ejemplo.");
+                    }
+                  }}
+                >
+                  Probar ejemplo
+                </button>
                 <input
                   type="file"
                   hidden
@@ -188,6 +206,26 @@ function Workspace() {
         {error && <p role="alert">{error}</p>}
         {p && item && (
           <>
+            {item.demo && (
+              <div className="row">
+                Plan de ejemplo
+                <button
+                  onClick={async () => {
+                    if (!window.confirm("¿Descartar el ejemplo y sus cambios?"))
+                      return;
+                    try {
+                      await discardDemo(p.id, item.revision);
+                      select("");
+                      report("");
+                    } catch {
+                      report("El ejemplo cambió. Vuelve a intentarlo.");
+                    }
+                  }}
+                >
+                  Descartar ejemplo
+                </button>
+              </div>
+            )}
             <Summary rows={rows} overall />
             <div className="row">
               <button onClick={() => edit(item)}>
@@ -291,80 +329,20 @@ function Workspace() {
             ))}
           </div>
         ) : (
-          p.terms.map((t, i) => {
-            const courses = rows.filter((r) => r.attempt.termId === t.id);
-            return (
-              <article key={t.id}>
-                <div className="row">
-                  <div>
-                    <small>
-                      {t.summer ? "INTERSEMESTRAL" : "PERIODO"} {i + 1} ·{" "}
-                      {courses.reduce((s, c) => s + c.course.credits, 0)}{" "}
-                      CRÉDITOS EN EL PLAN
-                    </small>
-                    <h2>{t.name}</h2>
-                  </div>
-                  <div className="actions">
-                    <button
-                      disabled={!i}
-                      aria-label={"Subir " + t.name}
-                      onClick={() => move(i, -1)}
-                    >
-                      <ArrowUp />
-                    </button>
-                    <button
-                      disabled={i === p.terms.length - 1}
-                      aria-label={"Bajar " + t.name}
-                      onClick={() => move(i, 1)}
-                    >
-                      <ArrowDown />
-                    </button>
-                    <button
-                      onClick={() =>
-                        open({ mode: "Nueva asignatura", term: t.id })
-                      }
-                    >
-                      <Plus />
-                      Nueva asignatura
-                    </button>
-                  </div>
-                </div>
-                <Summary rows={courses} />
-                {courses.map((r) => (
-                  <div className="row course" key={r.attempt.id}>
-                    <span>
-                      {r.course.code} {r.course.name}
-                    </span>
-                    <div className="actions">
-                      <button
-                        aria-label={"Requisitos de " + r.course.name}
-                        onClick={() =>
-                          item && setRules({ ...item, to: r.course.id })
-                        }
-                      >
-                        Requisitos (
-                        {
-                          p.dependencies.filter((d) => d.to === r.course.id)
-                            .length
-                        }
-                        )
-                      </button>
-                      <span>{r.course.credits} créditos</span>
-                      <button
-                        className="grade"
-                        aria-label={"Editar intento de " + r.course.name}
-                        onClick={() => item && edit({ ...item, row: r })}
-                      >
-                        {r.outcome} {r.attempt.grade?.toLocaleString("es-CO")}{" "}
-                        <Pencil />
-                      </button>
-                    </div>
-                    <Feedback check={checks?.get(r.attempt.id)} />
-                  </div>
-                ))}
-              </article>
-            );
-          })
+          item && (
+            <Suspense fallback="Cargando tablero…">
+              <Board
+                key={p.id}
+                plan={p}
+                rows={rows}
+                revision={item.revision}
+                reorder={move}
+                add={(term) => open({ mode: "Nueva asignatura", term })}
+                edit={(row) => edit({ ...item, row })}
+                rules={(to) => setRules({ ...item, to })}
+              />
+            </Suspense>
+          )
         )}
         <footer>
           <HardDrive />

@@ -5,8 +5,15 @@ export const states = {
   active: "En curso",
   finished: "Finalizada",
   cancelled: "Cancelada",
-};
-export function result(a: Attempt, p: Plan) {
+} as const;
+export function result(
+  a: Attempt,
+  p: Plan,
+):
+  | (typeof states)[Exclude<Attempt["status"], "finished">]
+  | "Nota pendiente"
+  | "Aprobada"
+  | "Reprobada" {
   if (a.status !== "finished") return states[a.status];
   if (a.grade === undefined) return "Nota pendiente";
   return a.grade >= p.settings.passing ? "Aprobada" : "Reprobada";

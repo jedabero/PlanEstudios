@@ -15,6 +15,7 @@ export const schema = z
   .strictObject({
     id,
     name,
+    totalCredits: z.number().int().positive().optional(),
     terms: z.array(term),
     courses: z.array(course),
     attempts: z.array(

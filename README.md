@@ -23,3 +23,11 @@ El promedio pondera cada nota definitiva por sus créditos, incluidas las repeti
 En **Requisitos**, elige qué materias deben aprobarse antes o cursarse junto con la asignatura seleccionada. Cada relación puede ser institucional o personal. Elige «Sin requisito» para quitarla. La procedencia no cambia la obligatoriedad.
 
 Una proyección condicionada depende de aprobar una materia anterior o de confirmar una nota pendiente. Puedes guardar el escenario, pero para pasar a «En curso» debes cumplir los requisitos obligatorios. Los correquisitos admiten aprobación previa o matrícula conjunta en el mismo periodo, con confirmación. Las recomendaciones solo avisan. Reordenar periodos o cambiar notas recalcula los avisos sin modificar el historial.
+
+## Tablero por periodos
+
+En «Mis planes», pulsa «Probar ejemplo» para abrir un plan ficticio independiente. Puedes descartarlo junto con sus cambios desde el tablero. Las copias importadas se conservan como planes normales.
+
+Arrastra una materia planificada a otro periodo o usa «Mover» y elige el destino. En móvil usa «Periodo visible» para cambiar de columna. Antes de confirmar, revisa la carga y los avisos de las asignaturas afectadas. Puedes deshacer el último movimiento mientras sigas en ese tablero y no haya otras modificaciones. Las asignaturas en curso, finalizadas y canceladas quedan fijas.
+
+Define el total de créditos del pensum para mostrar el porcentaje aprobado. La carga de cada periodo incluye las materias planificadas, en curso y finalizadas.
