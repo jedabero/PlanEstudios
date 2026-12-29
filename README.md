@@ -1,4 +1,4 @@
-# Plan de estudios
+# Matr · Plan de estudios
 
 Aplicación web para organizar asignaturas por periodo. Crea planes desde cero, desde el ejemplo o copiando un plan existente. Agrega y ordena periodos, registra asignaturas y reutilízalas en otros periodos. Los datos se guardan en IndexedDB por navegador. Exporta cada plan a JSON antes de borrar datos o cambiar de dispositivo. Importar crea una copia independiente y conserva el original. El nombre del perfil local se excluye del respaldo. El [plan de implementación](docs/plan-de-implementacion.md) describe las funciones previstas. La rama master conserva la aplicación Java original.
 
@@ -31,3 +31,11 @@ En «Mis planes», pulsa «Probar ejemplo» para abrir un plan ficticio independ
 Arrastra una materia planificada a otro periodo o usa «Mover» y elige el destino. En móvil usa «Periodo visible» para cambiar de columna. Antes de confirmar, revisa la carga y los avisos de las asignaturas afectadas. Puedes deshacer el último movimiento mientras sigas en ese tablero y no haya otras modificaciones. Las asignaturas en curso, finalizadas y canceladas quedan fijas.
 
 Define el total de créditos del pensum para mostrar el porcentaje aprobado. La carga de cada periodo incluye las materias planificadas, en curso y finalizadas.
+
+## Vistas del plan
+
+- **Tablero** permite editar intentos y mover asignaturas planificadas desde el asa o mediante el botón Mover.
+- **Pensum** reúne las materias por periodo. Seleccionar una resalta sus relaciones directas. Las flechas van desde el requisito hasta la materia que lo necesita.
+- **Historial** permite filtrar intentos. En pantallas pequeñas la nota aparece junto a la asignatura.
+
+El resumen conserva el avance y la escala de calificación al cambiar de vista.

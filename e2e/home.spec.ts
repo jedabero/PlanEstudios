@@ -65,7 +65,7 @@ test("guarda notas, recalcula la aprobación y filtra el historial", async ({
   await expect(page.getByText(/Aprueba con 4/)).toBeVisible();
   await page.reload();
   await page.locator(".card").click();
-  await click("Ver historial");
+  await click("Historial");
   await page.getByLabel("Filtrar historial").fill("Reprobada");
   await expect(page.locator("tbody tr")).toHaveCount(1);
   await expect(page.locator("tbody")).toContainText("Programación I");

@@ -44,6 +44,14 @@ La primera versión permitirá construir un plan desde cero o desde un pensum, r
 
 **Salida:** completar la planificación desde móvil y escritorio, corregir un conflicto y deshacer un movimiento sin perder notas.
 
+## 4.5. Identidad y revisión visual
+
+- Recuperar la marca Matr y compactar el encabezado, las tarjetas y el resumen de créditos.
+- Separar el tablero, el pensum con relaciones navegables y el historial adaptado a móvil.
+- Mantener visibles la nota y la asignatura sin desplazamiento horizontal en el historial móvil.
+
+**Salida:** en el plan de ejemplo se ve la primera materia al abrir el tablero en escritorio. Se puede explorar una dependencia y volver al tablero sin modificar los datos.
+
 ## 5. Entrega de portafolio
 
 - Preparar caché de la aplicación para uso offline después de la primera carga. Probar actualización de la aplicación y migraciones de IndexedDB sin pérdida de datos.

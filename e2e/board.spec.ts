@@ -15,7 +15,7 @@ test("arrastra, anticipa el bloqueo y deshace sin perder la nota", async ({
   await expect(
     first.getByRole("button", { name: "Mover Matemáticas discretas" }),
   ).toHaveCount(0);
-  await course.dragTo(last);
+  await course.getByLabel("Arrastrar asignatura").dragTo(last);
   await expect(page.getByRole("dialog")).toContainText("Bloqueada");
   await page.getByText("Confirmar movimiento").click();
   await expect(last.locator(".subject")).toHaveCount(3);
@@ -64,4 +64,33 @@ test("una edición en otra pestaña invalida el movimiento pendiente", async ({
   await expect(page.getByText(/15 %/)).toBeVisible();
   await page.getByRole("button", { name: "Mover Programación II" }).click();
   await expect(page.getByText("Confirmar movimiento")).toBeEnabled();
+});
+test("el pensum resalta dependencias y el historial cabe en móvil", async ({
+  page,
+}) => {
+  const first = page.getByRole("heading", {
+    name: "Programación I",
+    exact: true,
+  });
+  await expect(first).toBeInViewport();
+  await page.getByRole("button", { name: "Pensum", exact: true }).click();
+  await page
+    .locator(".matrix button")
+    .filter({ hasText: "Programación II" })
+    .click();
+  await expect(page.locator(".matrix [data-related=true]")).toHaveText(
+    /Programación I/,
+  );
+  await expect(page.locator(".chain")).toContainText("Prerrequisito");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.getByRole("button", { name: "Historial", exact: true }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(4);
+  await expect(page.locator("tbody tr").nth(1)).toContainText("4,5");
+  expect(
+    await page
+      .locator(".history .scroll")
+      .evaluate((e) => e.scrollWidth <= e.clientWidth),
+  ).toBe(true);
+  await page.getByRole("button", { name: "Tablero", exact: true }).click();
+  await expect(page.getByLabel("Periodo visible")).toBeVisible();
 });

@@ -8,7 +8,6 @@ import {
 } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
-  BookOpen,
   Plus,
   Upload,
   Download,
@@ -23,9 +22,9 @@ import { example, backup, createPlan, type Plan } from "./domain";
 import type { Mode } from "./Editor";
 const Board = lazy(() => import("./Board"));
 import { Requirements } from "./Requirements";
-import { Summary, AcademicDialog } from "./Academic";
+import { AcademicDialog } from "./Academic";
 import { records, type RecordRow } from "./grades";
-const History = lazy(() => import("./History"));
+
 const Editor = lazy(async () => ({
   default: (await import("./Editor")).Editor,
 }));
@@ -73,7 +72,7 @@ function Workspace() {
     revision: number;
     row?: RecordRow;
   }>();
-  const [history, toggle] = useState(false);
+
   const input = useRef<HTMLInputElement>(null);
   if (!data) return <main>Cargando planes…</main>;
   const { items, student } = data;
@@ -115,7 +114,13 @@ function Workspace() {
       <header>
         <nav className="row">
           <strong>
-            <BookOpen /> Plan de estudios
+            <img
+              src={import.meta.env.BASE_URL + "matr.svg"}
+              width="34"
+              height="34"
+              alt=""
+            />{" "}
+            Matr
           </strong>
           <button onClick={() => open({ mode: "Perfil local" })}>
             <UserRound />
@@ -123,7 +128,7 @@ function Workspace() {
           </button>
         </nav>
       </header>
-      <main>
+      <main className={p ? "workspace" : ""}>
         {p && (
           <button
             onClick={() => {
@@ -134,14 +139,38 @@ function Workspace() {
             <ArrowLeft /> Mis planes
           </button>
         )}
+        {item?.demo && p && (
+          <div className="demo-note">
+            <small>Ejemplo</small>
+            <button
+              onClick={async () => {
+                if (!window.confirm("¿Descartar el ejemplo y sus cambios?"))
+                  return;
+                try {
+                  await discardDemo(p.id, item.revision);
+                  select("");
+                  report("");
+                } catch {
+                  report("El ejemplo cambió. Vuelve a intentarlo.");
+                }
+              }}
+            >
+              Descartar ejemplo
+            </button>
+          </div>
+        )}
         <section className="row heading">
           <h1>{p?.name ?? "Mis planes"}</h1>
           <div className="actions">
             {p ? (
               <>
-                <button onClick={() => open({ mode: "Renombrar" })}>
+                <button
+                  className="rename"
+                  aria-label="Renombrar"
+                  title="Renombrar"
+                  onClick={() => open({ mode: "Renombrar" })}
+                >
                   <Pencil />
-                  Renombrar
                 </button>
                 <button onClick={() => download(p)}>
                   <Download />
@@ -160,7 +189,7 @@ function Workspace() {
                 <button
                   onClick={async () => {
                     const demo = example();
-                    demo.name = "Ejemplo · Ingeniería de Software";
+                    demo.name = "Ingeniería de Software";
                     demo.totalCredits = 12;
                     Object.assign(demo.attempts[1], {
                       status: "finished",
@@ -204,45 +233,6 @@ function Workspace() {
           </div>
         </section>
         {error && <p role="alert">{error}</p>}
-        {p && item && (
-          <>
-            {item.demo && (
-              <div className="row">
-                Plan de ejemplo
-                <button
-                  onClick={async () => {
-                    if (!window.confirm("¿Descartar el ejemplo y sus cambios?"))
-                      return;
-                    try {
-                      await discardDemo(p.id, item.revision);
-                      select("");
-                      report("");
-                    } catch {
-                      report("El ejemplo cambió. Vuelve a intentarlo.");
-                    }
-                  }}
-                >
-                  Descartar ejemplo
-                </button>
-              </div>
-            )}
-            <Summary rows={rows} overall />
-            <div className="row">
-              <button onClick={() => edit(item)}>
-                Escala de notas · {p.settings.min} a {p.settings.max} · Aprueba
-                con {p.settings.passing}
-              </button>
-              <button aria-expanded={history} onClick={() => toggle(!history)}>
-                {history ? "Ocultar historial" : "Ver historial"}
-              </button>
-            </div>
-            {history && (
-              <Suspense fallback="Cargando historial…">
-                <History key={p.id} rows={rows} />
-              </Suspense>
-            )}
-          </>
-        )}
         {rules && <Requirements {...rules} close={() => setRules(undefined)} />}
         {academic && (
           <AcademicDialog {...academic} close={() => edit(undefined)} />
@@ -329,10 +319,12 @@ function Workspace() {
             ))}
           </div>
         ) : (
-          item && (
+          item &&
+          !!p.terms.length && (
             <Suspense fallback="Cargando tablero…">
               <Board
                 key={p.id}
+                scale={() => edit(item)}
                 plan={p}
                 rows={rows}
                 revision={item.revision}

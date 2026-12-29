@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
+  Columns3,
+  Grid2X2,
+  List,
   ArrowUp,
   ArrowDown,
   ArrowRightLeft,
@@ -22,7 +25,10 @@ import { loadCredits, previewMove } from "./movement";
 import { save } from "./repository";
 import "./board.css";
 
+const History = lazy(() => import("./History"));
+const Curriculum = lazy(() => import("./Curriculum"));
 type Props = {
+  scale: () => void;
   plan: Plan;
   revision: number;
   rows: RecordRow[];
@@ -41,6 +47,7 @@ const icons = {
 };
 export default function Board({
   plan: p,
+  scale,
   revision,
   rows,
   add,
@@ -48,6 +55,7 @@ export default function Board({
   edit,
   reorder,
 }: Props) {
+  const [view, setView] = useState("Tablero");
   const [selected, select] = useState("");
   const [drag, dragging] = useState("");
   const [hover, highlight] = useState("");
@@ -96,8 +104,9 @@ export default function Board({
   }
   return (
     <section aria-label="Tablero de periodos">
-      <div className="row toolbar">
-        <div className="actions">
+      <div className="overview">
+        <Summary rows={rows} overall />
+        <div className="target">
           {p.totalCredits && (
             <>
               <progress
@@ -115,6 +124,30 @@ export default function Board({
             {p.totalCredits ? "Editar meta" : "Definir total de créditos"}
           </button>
         </div>
+      </div>
+      <div className="switcher">
+        <div role="group" aria-label="Vista del plan">
+          {[
+            { name: "Tablero", Icon: Columns3 },
+            { name: "Pensum", Icon: Grid2X2 },
+            { name: "Historial", Icon: List },
+          ].map(({ name, Icon }) => (
+            <button
+              key={name}
+              aria-pressed={view === name}
+              onClick={() => setView(name)}
+            >
+              <Icon />
+              {name}
+            </button>
+          ))}
+        </div>
+        <button className="scale" onClick={scale}>
+          Escala de notas · {p.settings.min} a {p.settings.max} · Aprueba con{" "}
+          {p.settings.passing}
+        </button>
+      </div>
+      <div className="toolbar">
         {undo && undo.revision === revision && (
           <div role="status" className="actions">
             {undo.name} se movió
@@ -136,139 +169,161 @@ export default function Board({
         )}
       </div>
       {!intent && !goal && error && <p role="alert">{error}</p>}
-      {!!p.terms.length && (
-        <label className="mobile-term">
-          Periodo visible
-          <select value={active} onChange={(e) => select(e.target.value)}>
-            {p.terms.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <div className="board">
-        {p.terms.map((t, i) => {
-          const courses = rows.filter((r) => r.attempt.termId === t.id);
-          const target =
-            !!drag &&
-            t.id !== rows.find((r) => r.attempt.id === drag)?.attempt.termId;
-          return (
-            <article
-              aria-label={t.name}
-              key={t.id}
-              data-current={active === t.id}
-              data-over={target && hover === t.id}
-              onDragOver={(e) => {
-                if (target) {
-                  e.preventDefault();
-                  highlight(t.id);
-                }
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (target) begin(drag, t.id);
-                dragging("");
-                highlight("");
-              }}
-            >
-              <div className="row">
-                <small>
-                  {t.summer ? "INTERSEMESTRAL" : "PERIODO"}{" "}
-                  {String(i + 1).padStart(2, "0")}
-                </small>
-                <div className="actions">
-                  <button
-                    disabled={!i}
-                    aria-label={"Subir " + t.name}
-                    onClick={() => reorder(i, -1)}
-                  >
-                    <ArrowUp />
-                  </button>
-                  <button
-                    disabled={i === p.terms.length - 1}
-                    aria-label={"Bajar " + t.name}
-                    onClick={() => reorder(i, 1)}
-                  >
-                    <ArrowDown />
-                  </button>
-                </div>
-              </div>
-              <h2>{t.name}</h2>
-              <div className="load">
-                {loadCredits(p, t.id)} créditos · {courses.length} asignaturas
-              </div>
-              <Summary rows={courses} />
-              {courses.map((r) => {
-                const { attempt: a, course: c } = r;
-                const movable = a.status === "planned" && p.terms.length > 1;
-                const Icon = icons[r.outcome];
-                return (
-                  <section
-                    key={a.id}
-                    className="subject"
-                    draggable={movable}
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData("text/plain", a.id);
-                      dragging(a.id);
-                    }}
-                    onDragEnd={() => {
-                      dragging("");
-                      highlight("");
-                    }}
-                  >
-                    <div className="row">
-                      <small>
-                        {c.code} {c.credits} cr.
-                      </small>
-                      {movable ? (
-                        <GripVertical />
-                      ) : a.status !== "planned" ? (
-                        <LockKeyhole />
-                      ) : null}
-                    </div>
-                    <h3>{c.name}</h3>
-                    <button
-                      className={"grade " + a.status}
-                      aria-label={"Editar intento de " + c.name}
-                      onClick={() => edit(r)}
-                    >
-                      <Icon />
-                      {r.outcome} {a.grade?.toLocaleString("es-CO")}
-                    </button>
-                    <Feedback check={checks.get(a.id)} />
-                    <div className="row">
+      {view === "Historial" ? (
+        <Suspense fallback="Cargando historial…">
+          <History rows={rows} />
+        </Suspense>
+      ) : view === "Pensum" ? (
+        <Suspense fallback="Cargando pensum…">
+          <Curriculum plan={p} rows={rows} rules={rules} />
+        </Suspense>
+      ) : (
+        <>
+          {!!p.terms.length && (
+            <label className="mobile-term">
+              Periodo visible
+              <select value={active} onChange={(e) => select(e.target.value)}>
+                {p.terms.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <div className="board">
+            {p.terms.map((t, i) => {
+              const courses = rows.filter((r) => r.attempt.termId === t.id);
+              const target =
+                !!drag &&
+                t.id !==
+                  rows.find((r) => r.attempt.id === drag)?.attempt.termId;
+              return (
+                <article
+                  aria-label={t.name}
+                  key={t.id}
+                  data-current={active === t.id}
+                  data-over={target && hover === t.id}
+                  onDragOver={(e) => {
+                    if (target) {
+                      e.preventDefault();
+                      highlight(t.id);
+                    }
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (target) begin(drag, t.id);
+                    dragging("");
+                    highlight("");
+                  }}
+                >
+                  <div className="row">
+                    <small>
+                      {t.summer ? "INTERSEMESTRAL" : "PERIODO"}{" "}
+                      {String(i + 1).padStart(2, "0")}
+                    </small>
+                    <div className="actions">
                       <button
-                        aria-label={"Requisitos de " + c.name}
-                        onClick={() => rules(c.id)}
+                        disabled={!i}
+                        aria-label={"Subir " + t.name}
+                        onClick={() => reorder(i, -1)}
                       >
-                        Requisitos (
-                        {p.dependencies.filter((d) => d.to === c.id).length})
+                        <ArrowUp />
                       </button>
-                      {movable && (
-                        <button
-                          aria-label={"Mover " + c.name}
-                          onClick={() =>
-                            begin(a.id, p.terms.find((d) => d.id !== t.id)!.id)
-                          }
-                        >
-                          <ArrowRightLeft />
-                          Mover
-                        </button>
-                      )}
+                      <button
+                        disabled={i === p.terms.length - 1}
+                        aria-label={"Bajar " + t.name}
+                        onClick={() => reorder(i, 1)}
+                      >
+                        <ArrowDown />
+                      </button>
                     </div>
-                  </section>
-                );
-              })}
-              <button className="add-course" onClick={() => add(t.id)}>
-                <Plus />
-                Nueva asignatura
-              </button>
-            </article>
-          );
-        })}
-      </div>
+                  </div>
+                  <h2>{t.name}</h2>
+                  <div className="load">
+                    {loadCredits(p, t.id)} créditos · {courses.length}{" "}
+                    asignaturas
+                  </div>
+                  <Summary rows={courses} />
+                  {courses.map((r) => {
+                    const { attempt: a, course: c } = r;
+                    const movable =
+                      a.status === "planned" && p.terms.length > 1;
+                    const Icon = icons[r.outcome];
+                    return (
+                      <section
+                        key={a.id}
+                        className="subject"
+                        draggable={movable}
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData("text/plain", a.id);
+                          dragging(a.id);
+                        }}
+                        onDragEnd={() => {
+                          dragging("");
+                          highlight("");
+                        }}
+                      >
+                        <div className="row">
+                          <small>
+                            {c.code} {c.credits} cr.
+                          </small>
+                          {movable ? (
+                            <GripVertical aria-label="Arrastrar asignatura" />
+                          ) : a.status !== "planned" ? (
+                            <LockKeyhole />
+                          ) : null}
+                        </div>
+                        <h3>{c.name}</h3>
+                        <button
+                          data-result={r.outcome}
+                          className={"grade " + a.status}
+                          aria-label={"Editar intento de " + c.name}
+                          onClick={() => edit(r)}
+                        >
+                          <Icon />
+                          {r.outcome} {a.grade?.toLocaleString("es-CO")}
+                        </button>
+                        {p.dependencies.some((d) => d.to === c.id) && (
+                          <Feedback check={checks.get(a.id)} />
+                        )}
+                        <div className="row">
+                          <button
+                            aria-label={"Requisitos de " + c.name}
+                            onClick={() => rules(c.id)}
+                          >
+                            Requisitos (
+                            {p.dependencies.filter((d) => d.to === c.id).length}
+                            )
+                          </button>
+                          {movable && (
+                            <button
+                              aria-label={"Mover " + c.name}
+                              onClick={() =>
+                                begin(
+                                  a.id,
+                                  p.terms.find((d) => d.id !== t.id)!.id,
+                                )
+                              }
+                            >
+                              <ArrowRightLeft />
+                              Mover
+                            </button>
+                          )}
+                        </div>
+                      </section>
+                    );
+                  })}
+                  <button className="add-course" onClick={() => add(t.id)}>
+                    <Plus />
+                    Nueva asignatura
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </>
+      )}{" "}
       {(goal || (intent && row)) && (
         <dialog
           ref={(d) => {

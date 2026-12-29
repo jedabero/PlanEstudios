@@ -31,7 +31,7 @@ export default function History({ rows }: { rows: RecordRow[] }) {
     getFilteredRowModel: getFilteredRowModel(),
   });
   return (
-    <article>
+    <article className="history">
       <h2>Historial académico</h2>
       <label>
         Filtrar historial
@@ -58,7 +58,7 @@ export default function History({ rows }: { rows: RecordRow[] }) {
             {table.getRowModel().rows.map((r) => (
               <tr key={r.id}>
                 {r.getVisibleCells().map((c) => (
-                  <td key={c.id}>
+                  <td key={c.id} data-label={String(c.column.columnDef.header)}>
                     {flexRender(c.column.columnDef.cell, c.getContext())}
                   </td>
                 ))}

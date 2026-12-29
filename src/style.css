@@ -299,3 +299,109 @@ th {
   background: white;
   padding: 10px 0;
 }
+nav.row {
+  min-height: 60px;
+}
+nav strong {
+  font:
+    bold 28px Georgia,
+    serif;
+  letter-spacing: -1.4px;
+}
+main.workspace,
+nav.row {
+  width: min(1380px, 94%);
+}
+.workspace {
+  padding-top: 10px;
+}
+.workspace > button,
+.demo-note {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+}
+.demo-note {
+  float: right;
+}
+.demo-note button,
+.workspace > button {
+  font-size: 13px;
+  padding: 8px;
+}
+.demo-note small {
+  background: #f4e6cd;
+  padding: 2px 10px;
+  border-radius: 20px;
+  color: #71491d;
+}
+.workspace .heading {
+  clear: both;
+  margin: 5px 0 16px;
+}
+.workspace h1 {
+  font-size: clamp(27px, 3vw, 40px);
+}
+.workspace .heading button {
+  padding: 10px 13px;
+}
+@media (max-width: 700px) {
+  .demo-note small {
+    display: none;
+  }
+  .workspace .heading {
+    margin: 4px 0 10px;
+  }
+  .workspace .heading button {
+    padding: 9px;
+  }
+  .history .scroll {
+    overflow: visible;
+  }
+  .history table,
+  .history tbody {
+    display: block;
+  }
+  .history thead {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+  .history tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
+    padding: 12px 0;
+    border-top: 1px solid #dce2d7;
+  }
+  .history td {
+    display: block;
+    border: 0;
+    padding: 0;
+    white-space: normal;
+    font-size: 13px;
+  }
+  .history td:nth-child(2) {
+    grid-area: 1/1;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .history td:nth-child(5) {
+    grid-area: 1/2;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .history td:nth-child(3)::after {
+    content: " cr.";
+  }
+  .history td:nth-child(4) {
+    grid-column: 1/-1;
+  }
+  .history td:nth-child(5)::before {
+    content: "Nota ";
+    font-size: 12px;
+    font-weight: 400;
+  }
+}
