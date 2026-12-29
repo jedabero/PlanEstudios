@@ -43,3 +43,30 @@ test("dos planes y restauración en otro contexto", async ({
   await expect(other.locator(".card")).toHaveCount(1);
   await other.close();
 });
+
+test("guarda notas, recalcula la aprobación y filtra el historial", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const click = (name: string | RegExp) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Nuevo plan");
+  await page.getByLabel("Nombre", { exact: true }).fill("Prueba");
+  await page.getByLabel("Pensum de partida").selectOption("example");
+  await click("Guardar");
+  await click("Editar intento de Programación I");
+  await page.getByRole("combobox", { name: "Estado" }).selectOption("finished");
+  await page.getByLabel(/Nota definitiva/).fill("3.5");
+  await click("Guardar");
+  await expect(page.locator(".metrics")).toContainText("3,5");
+  await click(/Escala de notas/);
+  await page.getByLabel("Nota aprobatoria").fill("4");
+  await click("Guardar");
+  await expect(page.getByText(/Aprueba con 4/)).toBeVisible();
+  await page.reload();
+  await page.locator(".card").click();
+  await click("Ver historial");
+  await page.getByLabel("Filtrar historial").fill("Reprobada");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(page.locator("tbody")).toContainText("Programación I");
+});

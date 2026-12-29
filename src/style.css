@@ -218,3 +218,55 @@ dialog .primary {
     padding-top: 18px;
   }
 }
+.metrics,
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  font-size: 14px;
+}
+.metrics {
+  background: #174f43;
+  color: white;
+  padding: 22px 26px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+.metrics span {
+  flex: 1 1 140px;
+}
+.metrics strong {
+  font:
+    32px Georgia,
+    serif;
+  margin-top: 4px;
+}
+.stats {
+  margin-top: 18px;
+  color: #49645b;
+}
+.stats strong {
+  display: inline;
+  font: 600 15px system-ui;
+}
+.grade {
+  background: #edf4eb;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  text-align: left;
+  width: 100%;
+}
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid #dce2d7;
+  white-space: nowrap;
+}
+th {
+  background: #edf4eb;
+  font-size: 14px;
+}

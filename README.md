@@ -11,3 +11,9 @@ Usa `npm run format` para aplicar formato. Para verificar los cambios ejecuta `n
 ## Convenciones
 
 Mantén las reglas académicas en TypeScript independiente de React. Agrupa las interfaces por funcionalidad y aísla IndexedDB detrás de un repositorio. Usa datos ficticios en ejemplos y pruebas.
+
+## Historial académico
+
+En cada periodo, pulsa el estado de una asignatura para registrar un intento. Una asignatura finalizada puede quedar pendiente de nota. El cero sí cuenta. Para repetirla, selecciona la asignatura existente en otro periodo.
+
+El promedio pondera cada nota definitiva por sus créditos, incluidas las repeticiones. Los créditos inscritos suman intentos en curso y finalizados. El acumulado acredita una sola vez cada asignatura aprobada. La escala inicial va de 0 a 5 y se aprueba con 3. Cambiar el umbral recalcula el historial sin convertir las notas. Copiar un pensum reinicia los estados y las notas, mientras que exportar e importar preserva el historial.

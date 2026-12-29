@@ -21,7 +21,8 @@ export const schema = z
         id,
         termId: id,
         courseId: id,
-        status: z.literal("planned"),
+        status: z.enum(["planned", "active", "finished", "cancelled"]),
+        grade: z.number().optional(),
       }),
     ),
     dependencies: z.array(
@@ -39,6 +40,13 @@ export const schema = z
     const courses = new Set(p.courses.map((c) => c.id)),
       terms = new Set(p.terms.map((t) => t.id));
     return (
+      p.attempts.every(
+        (a) =>
+          a.grade === undefined ||
+          (a.status === "finished" &&
+            a.grade >= p.settings.min &&
+            a.grade <= p.settings.max),
+      ) &&
       unique([...p.terms, ...p.courses, ...p.attempts].map((x) => x.id)) &&
       unique(p.terms.map((t) => t.name.toLowerCase())) &&
       unique(p.attempts.map((a) => a.termId + a.courseId)) &&
@@ -73,6 +81,12 @@ export function template(source: Plan, title: string) {
     );
     c.level ??= first?.name;
   }
+  copy.attempts = copy.attempts.map(({ id, termId, courseId }) => ({
+    id,
+    termId,
+    courseId,
+    status: "planned",
+  }));
   return copy;
 }
 export function example() {

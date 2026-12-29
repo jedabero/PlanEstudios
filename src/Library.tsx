@@ -23,6 +23,9 @@ import {
 import { readLibrary, save } from "./repository";
 import { backup, createPlan, type Plan } from "./domain";
 import type { Mode } from "./Editor";
+import { Summary, AcademicDialog } from "./Academic";
+import { records, type RecordRow } from "./grades";
+const History = lazy(() => import("./History"));
 const Editor = lazy(async () => ({
   default: (await import("./Editor")).Editor,
 }));
@@ -60,11 +63,18 @@ function Workspace() {
   const [selected, select] = useState("");
   const [editor, open] = useState<{ mode: Mode; term?: string }>();
   const [error, report] = useState("");
+  const [academic, edit] = useState<{
+    plan: Plan;
+    revision: number;
+    row?: RecordRow;
+  }>();
+  const [history, toggle] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   if (!data) return <main>Cargando planes…</main>;
   const { items, student } = data;
   const item = items.find((i) => i.id === selected);
   const p = item?.plan;
+  const rows = p ? records(p) : [];
   async function restore(file: File) {
     report("");
     let copy: Plan;
@@ -168,6 +178,28 @@ function Workspace() {
           </div>
         </section>
         {error && <p role="alert">{error}</p>}
+        {p && item && (
+          <>
+            <Summary rows={rows} overall />
+            <div className="row">
+              <button onClick={() => edit(item)}>
+                Escala de notas · {p.settings.min} a {p.settings.max} · Aprueba
+                con {p.settings.passing}
+              </button>
+              <button aria-expanded={history} onClick={() => toggle(!history)}>
+                {history ? "Ocultar historial" : "Ver historial"}
+              </button>
+            </div>
+            {history && (
+              <Suspense fallback="Cargando historial…">
+                <History key={p.id} rows={rows} />
+              </Suspense>
+            )}
+          </>
+        )}
+        {academic && (
+          <AcademicDialog {...academic} close={() => edit(undefined)} />
+        )}
         {!(p ? p.terms.length : items.length) && (
           <section className="empty">
             <svg viewBox="0 0 220 135" width="210" aria-hidden="true">
@@ -251,16 +283,15 @@ function Workspace() {
           </div>
         ) : (
           p.terms.map((t, i) => {
-            const courses = p.courses.filter((c) =>
-              p.attempts.some((a) => a.termId === t.id && a.courseId === c.id),
-            );
+            const courses = rows.filter((r) => r.attempt.termId === t.id);
             return (
               <article key={t.id}>
                 <div className="row">
                   <div>
                     <small>
                       {t.summer ? "INTERSEMESTRAL" : "PERIODO"} {i + 1} ·{" "}
-                      {courses.reduce((s, c) => s + c.credits, 0)} CRÉDITOS
+                      {courses.reduce((s, c) => s + c.course.credits, 0)}{" "}
+                      CRÉDITOS EN EL PLAN
                     </small>
                     <h2>{t.name}</h2>
                   </div>
@@ -289,12 +320,23 @@ function Workspace() {
                     </button>
                   </div>
                 </div>
-                {courses.map((c) => (
-                  <div className="row course" key={c.id}>
+                <Summary rows={courses} />
+                {courses.map((r) => (
+                  <div className="row course" key={r.attempt.id}>
                     <span>
-                      {c.code} {c.name}
+                      {r.course.code} {r.course.name}
                     </span>
-                    <span>{c.credits} créditos</span>
+                    <div className="actions">
+                      <span>{r.course.credits} créditos</span>
+                      <button
+                        className="grade"
+                        aria-label={"Editar intento de " + r.course.name}
+                        onClick={() => item && edit({ ...item, row: r })}
+                      >
+                        {r.outcome} {r.attempt.grade?.toLocaleString("es-CO")}{" "}
+                        <Pencil />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </article>
