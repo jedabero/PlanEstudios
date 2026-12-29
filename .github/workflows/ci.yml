@@ -4,10 +4,19 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Rollback · ID de una publicación correcta de main"
+        type: string
+        required: true
+env:
+  VITE_BASE_PATH: /PlanEstudios/
 permissions:
   contents: read
 jobs:
   verify:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,3 +31,59 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+      - if: github.event_name == 'push'
+        run: echo "$GITHUB_SHA" > dist/version.txt
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: matr-site
+          overwrite: true
+          path: dist/
+          retention-days: 90
+          if-no-files-found: error
+  publish:
+    needs: verify
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'push' && needs.verify.result == 'success') ||
+      github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Recuperar publicación verificada
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROLLBACK: ${{ inputs.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          id=$GITHUB_RUN_ID
+          sha=$GITHUB_SHA
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$ROLLBACK" =~ ^[0-9]+$ ]]
+            id=$ROLLBACK
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id")
+            jq -e '.event=="push" and .head_branch=="main" and .conclusion=="success" and .path==".github/workflows/ci.yml"' <<< "$run"
+            sha=$(jq -r .head_sha <<< "$run")
+          else
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$sha" ]]
+          fi
+          gh run download "$id" --repo "$GITHUB_REPOSITORY" -n matr-site -D dist
+          test -s dist/index.html && test -s dist/sw.js
+          [[ "$(cat dist/version.txt)" == "$sha" ]]
+          echo "Matr · $sha · run $id" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: publish
+        uses: actions/deploy-pages@v4
