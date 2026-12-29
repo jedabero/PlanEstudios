@@ -1,6 +1,6 @@
 # Plan de estudios
 
-Aplicación web para organizar asignaturas por periodo. La fase inicial incluye la portada y las verificaciones automáticas. El [plan de implementación](docs/plan-de-implementacion.md) describe las funciones previstas. La rama master conserva la aplicación Java original.
+Aplicación web para organizar asignaturas por periodo. Crea planes desde cero, desde el ejemplo o copiando un plan existente. Agrega y ordena periodos, registra asignaturas y reutilízalas en otros periodos. Los datos se guardan en IndexedDB por navegador. Exporta cada plan a JSON antes de borrar datos o cambiar de dispositivo. Importar crea una copia independiente y conserva el original. El nombre del perfil local se excluye del respaldo. El [plan de implementación](docs/plan-de-implementacion.md) describe las funciones previstas. La rama master conserva la aplicación Java original.
 
 ## Desarrollo
 

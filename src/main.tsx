@@ -7,21 +7,13 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import "./style.css";
+import { Library } from "./Library";
 
 const root = createRootRoute();
 const home = createRoute({
   getParentRoute: () => root,
   path: "/",
-  component: () => (
-    <main>
-      <small>PLAN DE ESTUDIOS</small>
-      <h1>Mis planes</h1>
-      <p>
-        Aquí podrás organizar tus asignaturas por periodo y consultar tu avance
-        académico.
-      </p>
-    </main>
-  ),
+  component: () => <Library />,
 });
 const router = createRouter({ routeTree: root.addChildren([home]) });
 declare module "@tanstack/react-router" {
