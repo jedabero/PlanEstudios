@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 test("muestra la página de planes", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByRole("heading", { name: "Mis planes" })).toBeVisible();
 });
 
@@ -9,7 +9,7 @@ test("dos planes y restauración en otro contexto", async ({
   browser,
   baseURL,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   async function add(mode: string, title: string) {
@@ -36,7 +36,7 @@ test("dos planes y restauración en otro contexto", async ({
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(page.locator(".card")).toHaveCount(2);
   const other = await browser.newPage({ baseURL });
-  await other.goto("/");
+  await other.goto("./");
   await other.locator("input[type=file]").setInputFiles(path);
   await expect(other.getByText("Arquitectura")).toBeVisible();
   await other.reload();
@@ -47,14 +47,14 @@ test("dos planes y restauración en otro contexto", async ({
 test("guarda notas, recalcula la aprobación y filtra el historial", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   const click = (name: string | RegExp) =>
     page.getByRole("button", { name, exact: true }).click();
   await click("Nuevo plan");
   await page.getByLabel("Nombre", { exact: true }).fill("Prueba");
   await page.getByLabel("Pensum de partida").selectOption("example");
   await click("Guardar");
-  await click("Editar intento de Programación I");
+  await click(/Editar intento de Programación I$/);
   await page.getByRole("combobox", { name: "Estado" }).selectOption("finished");
   await page.getByLabel(/Nota definitiva/).fill("3.5");
   await click("Guardar");
@@ -73,7 +73,7 @@ test("guarda notas, recalcula la aprobación y filtra el historial", async ({
 test("reordena periodos y distingue obligación de recomendación", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   await click("Nuevo plan");
@@ -84,7 +84,9 @@ test("reordena periodos y distingue obligación de recomendación", async ({
   await click("Subir Semestre 2");
   await expect(page.getByText(/Bloqueada · Falta/)).toBeVisible();
   const start = async () => {
-    await click("Editar intento de Programación II");
+    await page
+      .getByRole("button", { name: /Editar intento de Programación II$/ })
+      .click();
     await page.getByRole("combobox", { name: "Estado" }).selectOption("active");
     await click("Guardar");
   };

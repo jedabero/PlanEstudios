@@ -1,0 +1,45 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+test("restaura el plan sin red y permite abrir vistas no visitadas", async ({
+  page,
+  context,
+}) => {
+  await page.goto("./");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.getByText("Probar ejemplo").click();
+  await expect(page.getByRole("progressbar")).toBeVisible();
+  await context.setOffline(true);
+  await page.reload();
+  await page.locator(".card").click();
+  await page.getByRole("button", { name: "Pensum", exact: true }).click();
+  await expect(page.locator(".matrix button")).toHaveCount(4);
+  await page.getByRole("button", { name: "Renombrar" }).click();
+  await page.getByLabel("Nombre", { exact: true }).fill("Plan offline");
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Plan offline" }),
+  ).toBeVisible();
+  await context.setOffline(false);
+  await page.reload();
+  await expect(page.locator(".card")).toContainText("Plan offline");
+});
+test("accesibilidad de la biblioteca y del tablero de ejemplo", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await expect(page.getByText("Probar ejemplo")).toBeVisible();
+  const check = async () => {
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual(
+      [],
+    );
+  };
+  await check();
+  await page.getByText("Probar ejemplo").click();
+  await expect(page.getByRole("progressbar")).toBeVisible();
+  await check();
+});

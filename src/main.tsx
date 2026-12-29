@@ -1,3 +1,4 @@
+import { Updates } from "./Updates";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -15,7 +16,10 @@ const home = createRoute({
   path: "/",
   component: () => <Library />,
 });
-const router = createRouter({ routeTree: root.addChildren([home]) });
+const router = createRouter({
+  basepath: import.meta.env.BASE_URL,
+  routeTree: root.addChildren([home]),
+});
 declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router;
@@ -24,5 +28,6 @@ declare module "@tanstack/react-router" {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <RouterProvider router={router} />
+    <Updates />
   </StrictMode>,
 );

@@ -1,7 +1,34 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-
-// https://vite.dev/config/
+import { VitePWA } from "vite-plugin-pwa";
+const base = process.env.VITE_BASE_PATH ?? "/";
 export default defineConfig({
-  plugins: [react()],
+  base,
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: "prompt",
+      manifest: {
+        name: "Matr · Plan de estudios",
+        short_name: "Matr",
+        lang: "es",
+        start_url: base,
+        scope: base,
+        display: "standalone",
+        background_color: "#faf9f5",
+        theme_color: "#174f43",
+        icons: [192, 512].map((size) => ({
+          src: "matr-" + size + ".png",
+          sizes: size + "x" + size,
+          type: "image/png",
+        })),
+      },
+      workbox: {
+        cacheId: "matr-plan-estudios",
+        globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"],
+        navigateFallback: "index.html",
+        clientsClaim: true,
+      },
+    }),
+  ],
 });

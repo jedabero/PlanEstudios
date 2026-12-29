@@ -278,7 +278,13 @@ export default function Board({
                         <button
                           data-result={r.outcome}
                           className={"grade " + a.status}
-                          aria-label={"Editar intento de " + c.name}
+                          aria-label={
+                            r.outcome +
+                            " " +
+                            (a.grade?.toLocaleString("es-CO") ?? "") +
+                            " · Editar intento de " +
+                            c.name
+                          }
                           onClick={() => edit(r)}
                         >
                           <Icon />

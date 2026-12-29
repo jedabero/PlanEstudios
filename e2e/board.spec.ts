@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Probar ejemplo" }).click();
   await expect(page.getByRole("progressbar")).toBeVisible();
 });
@@ -53,7 +53,7 @@ test("una edición en otra pestaña invalida el movimiento pendiente", async ({
 }) => {
   await page.getByRole("button", { name: "Mover Programación II" }).click();
   const other = await context.newPage();
-  await other.goto("/");
+  await other.goto("./");
   await other.locator(".card").click();
   await other.getByText("Editar meta").click();
   await other.getByLabel("Total del pensum").fill("20");
