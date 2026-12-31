@@ -15,8 +15,8 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: "standalone",
-        background_color: "#faf9f5",
-        theme_color: "#174f43",
+        background_color: "#101014",
+        theme_color: "#101014",
         icons: [192, 512].map((size) => ({
           src: "matr-" + size + ".png",
           sizes: size + "x" + size,
@@ -25,7 +25,7 @@ export default defineConfig({
       },
       workbox: {
         cacheId: "matr-plan-estudios",
-        globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,woff2,webmanifest}"],
         navigateFallback: "index.html",
         clientsClaim: true,
       },

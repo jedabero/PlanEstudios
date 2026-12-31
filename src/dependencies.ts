@@ -114,3 +114,10 @@ export function evaluate(p: Plan) {
   }
   return results;
 }
+export function isRelated(plan: Plan, selected: string, id: string) {
+  return plan.dependencies.some(
+    (d) =>
+      (d.from === selected && d.to === id) ||
+      (d.to === selected && d.from === id),
+  );
+}

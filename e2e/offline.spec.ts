@@ -63,3 +63,19 @@ test("abre una base v1 anterior al modo instalable y conserva el perfil", async 
     page.getByRole("button", { name: "Estudiante de prueba" }),
   ).toBeVisible();
 });
+test("conserva el tema al recargar y permite volver al oscuro", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Cambiar a tema claro" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+  await page.getByText("Probar ejemplo").click();
+  await expect(page.getByRole("progressbar")).toBeVisible();
+  const scan = await new AxeBuilder({ page })
+    .withRules(["color-contrast"])
+    .analyze();
+  expect(scan.violations.map((v) => v.nodes.map((n) => n.target))).toEqual([]);
+  await page.getByRole("button", { name: "Cambiar a tema oscuro" }).click();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+});

@@ -2,10 +2,28 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="theme-color" content="#174f43" />
+    <meta name="theme-color" content="#101014" />
+    <script>
+      try {
+        if (localStorage.getItem("matr-theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          document.querySelector('meta[name="theme-color"]').content =
+            "#f5f5fa";
+        }
+      } catch {
+        /* Storage may be disabled. */
+      }
+    </script>
     <link rel="apple-touch-icon" href="%BASE_URL%matr-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="%BASE_URL%matr.svg" />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <title>Matr · Plan de estudios</title>
   </head>
   <body>

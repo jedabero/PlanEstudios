@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import {
   Columns3,
+  ChevronDown,
   Grid2X2,
   List,
   ArrowUp,
@@ -18,11 +19,12 @@ import {
 } from "lucide-react";
 import type { Plan } from "./domain";
 import { type RecordRow, totals } from "./grades";
-import { evaluate } from "./dependencies";
+import { evaluate, isRelated } from "./dependencies";
 import { Feedback } from "./Requirements";
 import { Summary } from "./Academic";
 import { loadCredits, previewMove } from "./movement";
 import { save } from "./repository";
+import { Connections } from "./Connections";
 import "./board.css";
 
 const History = lazy(() => import("./History"));
@@ -55,7 +57,9 @@ export default function Board({
   edit,
   reorder,
 }: Props) {
+  const [expanded, expand] = useState(false);
   const [view, setView] = useState("Tablero");
+  const [focusCourse, focus] = useState("");
   const [selected, select] = useState("");
   const [drag, dragging] = useState("");
   const [hover, highlight] = useState("");
@@ -104,7 +108,14 @@ export default function Board({
   }
   return (
     <section aria-label="Tablero de periodos">
-      <div className="overview">
+      <div className="overview" data-expanded={expanded}>
+        <button
+          className="summary-toggle"
+          aria-expanded={expanded}
+          onClick={() => expand(!expanded)}
+        >
+          Resumen académico <ChevronDown />
+        </button>
         <Summary rows={rows} overall />
         <div className="target">
           {p.totalCredits && (
@@ -175,7 +186,13 @@ export default function Board({
         </Suspense>
       ) : view === "Pensum" ? (
         <Suspense fallback="Cargando pensum…">
-          <Curriculum plan={p} rows={rows} rules={rules} />
+          <Curriculum
+            selected={focusCourse}
+            select={focus}
+            plan={p}
+            rows={rows}
+            rules={rules}
+          />
         </Suspense>
       ) : (
         <>
@@ -190,6 +207,14 @@ export default function Board({
                 ))}
               </select>
             </label>
+          )}
+          {focusCourse && (
+            <Connections
+              plan={p}
+              selected={focusCourse}
+              select={focus}
+              rules={rules}
+            />
           )}
           <div className="board">
             {p.terms.map((t, i) => {
@@ -244,7 +269,37 @@ export default function Board({
                     {loadCredits(p, t.id)} créditos · {courses.length}{" "}
                     asignaturas
                   </div>
-                  <Summary rows={courses} />
+                  <div className="term-strip" aria-hidden="true">
+                    {courses.map((r) => (
+                      <i
+                        key={r.attempt.id}
+                        data-result={r.outcome}
+                        style={{ flex: r.course.credits }}
+                      />
+                    ))}
+                  </div>
+                  {!!courses.length && (
+                    <div className="legend">
+                      {Array.from(new Set(courses.map((c) => c.outcome))).map(
+                        (state) => (
+                          <span key={state} data-result={state}>
+                            {state} ·{" "}
+                            {courses
+                              .filter((c) => c.outcome === state)
+                              .reduce(
+                                (sum, c) => sum + c.course.credits,
+                                0,
+                              )}{" "}
+                            cr.
+                          </span>
+                        ),
+                      )}
+                    </div>
+                  )}
+                  <details className="term-details">
+                    <summary>Detalle académico</summary>
+                    <Summary rows={courses} />
+                  </details>
                   {courses.map((r) => {
                     const { attempt: a, course: c } = r;
                     const movable =
@@ -254,6 +309,8 @@ export default function Board({
                       <section
                         key={a.id}
                         className="subject"
+                        data-selected={focusCourse === c.id}
+                        data-related={isRelated(p, focusCourse, c.id)}
                         draggable={movable}
                         onDragStart={(e) => {
                           e.dataTransfer.setData("text/plain", a.id);
@@ -264,59 +321,76 @@ export default function Board({
                           highlight("");
                         }}
                       >
-                        <div className="row">
-                          <small>
-                            {c.code} {c.credits} cr.
-                          </small>
-                          {movable ? (
-                            <GripVertical aria-label="Arrastrar asignatura" />
-                          ) : a.status !== "planned" ? (
-                            <LockKeyhole />
-                          ) : null}
+                        <div className="subject-head">
+                          <div className="row">
+                            <small>
+                              {c.code} {c.credits} cr.
+                            </small>
+                            {movable ? (
+                              <GripVertical aria-label="Arrastrar asignatura" />
+                            ) : a.status !== "planned" ? (
+                              <LockKeyhole aria-label="Asignatura fija" />
+                            ) : null}
+                          </div>
+                          <h3>
+                            <button
+                              className="course-title"
+                              aria-pressed={focusCourse === c.id}
+                              onClick={() =>
+                                focus(focusCourse === c.id ? "" : c.id)
+                              }
+                            >
+                              {c.name}
+                            </button>
+                          </h3>
                         </div>
-                        <h3>{c.name}</h3>
-                        <button
-                          data-result={r.outcome}
-                          className={"grade " + a.status}
-                          aria-label={
-                            r.outcome +
-                            " " +
-                            (a.grade?.toLocaleString("es-CO") ?? "") +
-                            " · Editar intento de " +
-                            c.name
-                          }
-                          onClick={() => edit(r)}
-                        >
-                          <Icon />
-                          {r.outcome} {a.grade?.toLocaleString("es-CO")}
-                        </button>
+                        <div className="subject-controls">
+                          <button
+                            data-result={r.outcome}
+                            className={"grade " + a.status}
+                            aria-label={
+                              r.outcome +
+                              " " +
+                              (a.grade?.toLocaleString("es-CO") ?? "") +
+                              " · Editar intento de " +
+                              c.name
+                            }
+                            onClick={() => edit(r)}
+                          >
+                            <Icon />
+                            {r.outcome} {a.grade?.toLocaleString("es-CO")}
+                          </button>
+                          <div className="row">
+                            <button
+                              aria-label={"Requisitos de " + c.name}
+                              onClick={() => rules(c.id)}
+                            >
+                              Requisitos (
+                              {
+                                p.dependencies.filter((d) => d.to === c.id)
+                                  .length
+                              }
+                              )
+                            </button>
+                            {movable && (
+                              <button
+                                aria-label={"Mover " + c.name}
+                                onClick={() =>
+                                  begin(
+                                    a.id,
+                                    p.terms.find((d) => d.id !== t.id)!.id,
+                                  )
+                                }
+                              >
+                                <ArrowRightLeft />
+                                Mover
+                              </button>
+                            )}
+                          </div>
+                        </div>{" "}
                         {p.dependencies.some((d) => d.to === c.id) && (
                           <Feedback check={checks.get(a.id)} />
                         )}
-                        <div className="row">
-                          <button
-                            aria-label={"Requisitos de " + c.name}
-                            onClick={() => rules(c.id)}
-                          >
-                            Requisitos (
-                            {p.dependencies.filter((d) => d.to === c.id).length}
-                            )
-                          </button>
-                          {movable && (
-                            <button
-                              aria-label={"Mover " + c.name}
-                              onClick={() =>
-                                begin(
-                                  a.id,
-                                  p.terms.find((d) => d.id !== t.id)!.id,
-                                )
-                              }
-                            >
-                              <ArrowRightLeft />
-                              Mover
-                            </button>
-                          )}
-                        </div>
                       </section>
                     );
                   })}

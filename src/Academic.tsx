@@ -1,3 +1,4 @@
+import { ChartNoAxesCombined, BookOpen, GraduationCap } from "lucide-react";
 import { evaluate } from "./dependencies";
 import { Feedback } from "./Requirements";
 import { useState } from "react";
@@ -21,14 +22,17 @@ export function Summary({
   return (
     <div className={overall ? "metrics" : "stats"}>
       <span>
+        {overall && <ChartNoAxesCombined aria-hidden="true" />}{" "}
         {overall ? "Promedio acumulado" : "Promedio"}{" "}
         <strong>{averageLabel(average)}</strong>
       </span>
       <span>
-        Créditos inscritos <strong>{registered}</strong>
+        {overall && <BookOpen aria-hidden="true" />} Créditos inscritos{" "}
+        <strong>{registered}</strong>
       </span>
       <span>
-        Créditos aprobados <strong>{earned}</strong>
+        {overall && <GraduationCap aria-hidden="true" />} Créditos aprobados{" "}
+        <strong>{earned}</strong>
       </span>
     </div>
   );

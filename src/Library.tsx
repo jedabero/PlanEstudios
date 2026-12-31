@@ -1,5 +1,6 @@
 import {
   lazy,
+  useSyncExternalStore,
   Suspense,
   Component,
   useRef,
@@ -9,9 +10,12 @@ import {
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   Plus,
+  Ellipsis,
   Upload,
   Download,
   UserRound,
+  Sun,
+  Moon,
   HardDrive,
   Pencil,
   ArrowLeft,
@@ -74,6 +78,10 @@ function Workspace() {
   }>();
 
   const input = useRef<HTMLInputElement>(null);
+  const mobile = useSyncExternalStore(
+    subscribeMobile,
+    () => mobileQuery.matches,
+  );
   if (!data) return <main>Cargando planes…</main>;
   const { items, student } = data;
   const item = items.find((i) => i.id === selected);
@@ -122,10 +130,13 @@ function Workspace() {
             />{" "}
             Matr
           </strong>
-          <button onClick={() => open({ mode: "Perfil local" })}>
-            <UserRound />
-            {student || "Perfil local"}
-          </button>
+          <div className="actions">
+            <ThemeToggle />
+            <button onClick={() => open({ mode: "Perfil local" })}>
+              <UserRound />
+              {student || "Perfil local"}
+            </button>
+          </div>
         </nav>
       </header>
       <main className={p ? "workspace" : ""}>
@@ -142,21 +153,6 @@ function Workspace() {
         {item?.demo && p && (
           <div className="demo-note">
             <small>Ejemplo</small>
-            <button
-              onClick={async () => {
-                if (!window.confirm("¿Descartar el ejemplo y sus cambios?"))
-                  return;
-                try {
-                  await discardDemo(p.id, item.revision);
-                  select("");
-                  report("");
-                } catch {
-                  report("El ejemplo cambió. Vuelve a intentarlo.");
-                }
-              }}
-            >
-              Descartar ejemplo
-            </button>
           </div>
         )}
         <section className="row heading">
@@ -164,20 +160,59 @@ function Workspace() {
           <div className="actions">
             {p ? (
               <>
-                <button
-                  className="rename"
-                  aria-label="Renombrar"
-                  title="Renombrar"
-                  onClick={() => open({ mode: "Renombrar" })}
+                {mobile && (
+                  <button
+                    aria-label="Acciones del plan"
+                    popoverTarget="plan-actions"
+                  >
+                    <Ellipsis />
+                  </button>
+                )}
+                <div
+                  id="plan-actions"
+                  popover={mobile ? "auto" : undefined}
+                  onClick={(e) => {
+                    if (mobile) e.currentTarget.hidePopover();
+                  }}
                 >
-                  <Pencil />
-                </button>
-                <button onClick={() => download(p)}>
-                  <Download />
-                  Exportar
-                </button>
+                  <button
+                    className="rename"
+                    aria-label="Renombrar"
+                    title="Renombrar"
+                    onClick={() => open({ mode: "Renombrar" })}
+                  >
+                    <Pencil />
+                    {mobile && "Renombrar"}
+                  </button>
+                  <button onClick={() => download(p)}>
+                    <Download />
+                    Exportar
+                  </button>
+                  {item?.demo && (
+                    <button
+                      onClick={async () => {
+                        if (
+                          !window.confirm(
+                            "¿Descartar el ejemplo y sus cambios?",
+                          )
+                        )
+                          return;
+                        try {
+                          await discardDemo(p.id, item.revision);
+                          select("");
+                          report("");
+                        } catch {
+                          report("El ejemplo cambió. Vuelve a intentarlo.");
+                        }
+                      }}
+                    >
+                      Descartar ejemplo
+                    </button>
+                  )}
+                </div>{" "}
                 <button
                   className="primary"
+                  title="Nuevo periodo"
                   onClick={() => open({ mode: "Nuevo periodo" })}
                 >
                   <Plus />
@@ -359,4 +394,39 @@ function Workspace() {
       )}
     </>
   );
+}
+
+function ThemeToggle() {
+  const [light, setLight] = useState(
+    () => document.documentElement.dataset.theme === "light",
+  );
+  const label = light ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
+  return (
+    <button
+      className="theme-toggle"
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        const theme = light ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute("content", light ? "#101014" : "#f5f5fa");
+        setLight(!light);
+        try {
+          localStorage.setItem("matr-theme", theme);
+        } catch {
+          /* Keep the selection for this session. */
+        }
+      }}
+    >
+      {light ? <Moon /> : <Sun />}
+    </button>
+  );
+}
+
+const mobileQuery = window.matchMedia("(max-width:700px)");
+function subscribeMobile(update: () => void) {
+  mobileQuery.addEventListener("change", update);
+  return () => mobileQuery.removeEventListener("change", update);
 }

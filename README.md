@@ -44,13 +44,21 @@ Define el total de créditos del pensum para mostrar el porcentaje aprobado. La 
 
 ## Vistas del plan
 
-- **Tablero** permite editar intentos y mover asignaturas planificadas desde el asa o mediante el botón Mover.
+Usa el botón de sol o luna junto al perfil para cambiar de tema. Matr inicia en modo oscuro y recuerda tu elección en este navegador. [Ver el tablero en modo claro](docs/images/tablero-claro.png).
+
+- **Tablero** permite editar intentos y mover asignaturas planificadas desde el asa o mediante el botón Mover. Pulsa el nombre de una asignatura para consultar sus relaciones. La selección se conserva al cambiar entre Tablero y Pensum.
 - **Pensum** reúne las materias por periodo. Seleccionar una resalta sus relaciones directas. Las flechas van desde el requisito hasta la materia que lo necesita.
-- **Historial** permite filtrar intentos. En pantallas pequeñas la nota aparece junto a la asignatura.
+- **Historial** combina la búsqueda de intentos con un filtro por estado. En pantallas pequeñas la nota aparece junto a la asignatura.
+
+En móvil, abre «Acciones del plan» para exportar o renombrar y «Resumen académico» para consultar las cifras. Las barras de cada periodo representan los créditos por estado. En Pensum, las líneas discontinuas indican recomendaciones y las azules indican correquisitos. En Historial, pulsa una cabecera o usa «Ordenar por» en móvil.
 
 El resumen conserva el avance y la escala de calificación al cambiar de vista.
 
 ![Relaciones del pensum de ejemplo](docs/images/pensum.png)
+
+## Referencias de diseño
+
+El panel de relaciones toma como referencia el detalle contextual de [Dense AI Agent Dashboard](https://www.inspora.design/posts/dense-ai-agent-dashboard). La agrupación por periodo y las tarjetas apiladas en móvil se inspiran en [Deployment Deck Cards](https://www.inspora.design/posts/deployment-deck-cards). La banda de indicadores y los filtros del historial adaptan patrones de [Dark Dashboard](https://www.inspora.design/posts/dark-dashboard).
 
 ## Arquitectura
 

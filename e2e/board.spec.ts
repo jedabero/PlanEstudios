@@ -94,3 +94,24 @@ test("el pensum resalta dependencias y el historial cabe en móvil", async ({
   await page.getByRole("button", { name: "Tablero", exact: true }).click();
   await expect(page.getByLabel("Periodo visible")).toBeVisible();
 });
+test("mantiene el contexto entre vistas y combina filtros del historial", async ({
+  page,
+}) => {
+  await page
+    .getByRole("button", { name: "Programación II", exact: true })
+    .click();
+  await expect(page.locator(".subject[data-related=true] h3")).toHaveText(
+    "Programación I",
+  );
+  await page.getByRole("button", { name: "Pensum", exact: true }).click();
+  await expect(page.locator(".matrix [aria-pressed=true]")).toContainText(
+    "Programación II",
+  );
+  await page.getByText("Limpiar selección").click();
+  await expect(page.locator(".chain")).toHaveCount(0);
+  await page.getByRole("button", { name: "Historial", exact: true }).click();
+  await page.getByRole("combobox", { name: "Estado" }).selectOption("Aprobada");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await page.getByLabel("Filtrar historial").fill("Programación");
+  await expect(page.getByText("Sin resultados.")).toBeVisible();
+});
